@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détection Proactive</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: white; padding: 20px; border-radius: 8px 8px 0 0; }
+        .content { background: #f9fafb; padding: 20px; border: 1px solid #e5e7eb; }
+        .student-card { background: white; padding: 15px; margin: 15px 0; border-left: 4px solid #f59e0b; border-radius: 4px; }
+        .trend { font-weight: bold; color: #dc2626; }
+        .indicator { padding: 5px 10px; margin: 5px 0; background: #fef3c7; border-radius: 4px; font-size: 14px; }
+        .button { display: inline-block; padding: 12px 24px; background: #f59e0b; color: white; text-decoration: none; border-radius: 6px; margin-top: 15px; }
+        .footer { text-align: center; padding: 20px; color: #6b7280; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Détection Proactive</h1>
+            <p>Élèves à surveiller - Tendances négatives détectées</p>
+        </div>
+        
+        <div class="content">
+            <p>Notre système d'analyse a détecté <strong>{{ at_risk_students|length }}</strong> élève(s) présentant des signes préoccupants, bien qu'ils n'aient pas encore d'alerte active.</p>
+            
+            {% for student, analysis in at_risk_students %}
+            <div class="student-card">
+                <h3>{{ student.first_name }} {{ student.last_name }}</h3>
+                <p><strong>Classe :</strong> {{ student.class_name }}</p>
+                <p><strong>Score actuel :</strong> {{ analysis.current_score }}/100</p>
+                <p><strong>Tendance :</strong> <span class="trend">{{ analysis.trend }}</span></p>
+                
+                {% if analysis.indicators %}
+                <p><strong>Indicateurs de risque :</strong></p>
+                {% for indicator in analysis.indicators %}
+                <div class="indicator">• {{ indicator }}</div>
+                {% endfor %}
+                {% endif %}
+                
+                <p style="margin-top: 15px; padding: 10px; background: #fef3c7; border-radius: 4px;">
+                    <strong>💡 Recommandation :</strong> Surveillance rapprochée recommandée. 
+                    Envisager un entretien préventif dans les prochains jours.
+                </p>
+            </div>
+            {% endfor %}
+            
+            <div style="margin-top: 30px; padding: 15px; background: white; border-radius: 4px;">
+                <h3>À propos de la détection proactive</h3>
+                <p style="font-size: 14px; color: #6b7280;">
+                    Cette fonctionnalité analyse automatiquement les tendances des élèves 
+                    pour détecter les situations à risque <strong>avant</strong> qu'une alerte 
+                    ne soit déclenchée. Cela vous permet d'intervenir de manière préventive.
+                </p>
+            </div>
+            
+            <a href="{{ site_url }}/education/alertes/" class="button">Consulter le tableau de bord</a>
+        </div>
+        
+        <div class="footer">
+            <p>Détection automatique effectuée quotidiennement</p>
+            <p>Système de détection de décrochage scolaire</p>
+        </div>
+    </div>
+</body>
+</html>

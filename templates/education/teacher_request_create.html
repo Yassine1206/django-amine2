@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle demande d'aide{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>📨 Demander de l'aide au conseiller</h1>
+  <p style="color: var(--text-light);">Vous pouvez demander l'intervention d'un conseiller pour un élève en difficulté.</p>
+  
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <button type="submit" class="btn">📤 Envoyer la demande</button>
+        <a href="{% url 'education:teacher_request_list' %}" class="btn btn-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Mes demandes{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>📋 Mes demandes d'aide</h1>
+  
+  <div class="card">
+    <a href="{% url 'education:teacher_request_create' %}" class="btn">➕ Nouvelle demande</a>
+  </div>
+
+  {% if requests %}
+  <table>
+    <thead>
+      <tr>
+        <th>Élève</th>
+        <th>Objet</th>
+        <th>Priorité</th>
+        <th>Statut</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for req in requests %}
+      <tr>
+        <td><strong>{{ req.student }}</strong></td>
+        <td>{{ req.subject }}</td>
+        <td>
+          <span class="badge {% if req.priority == 'urgent' %}badge-critical{% elif req.priority == 'high' %}badge-high{% else %}badge-pending{% endif %}">
+            {{ req.get_priority_display }}
+          </span>
+        </td>
+        <td>
+          <span class="badge {% if req.status == 'resolved' %}badge-resolved{% elif req.status == 'in_progress' %}badge-pending{% else %}badge-high{% endif %}">
+            {{ req.get_status_display }}
+          </span>
+        </td>
+        <td>{{ req.created_at|date:"d/m/Y H:i" }}</td>
+        <td><a href="{% url 'education:teacher_request_detail' req.pk %}">Voir →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="card">
+    <p style="color: var(--text-light);">Aucune demande envoyée pour le moment.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

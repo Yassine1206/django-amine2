@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Alertes{% endblock %}
+{% block content %}
+<h1>Alertes de décrochage</h1>
+<table>
+  <tr><th>Élève</th><th>Niveau</th><th>Score</th><th>Statut</th><th>Date</th><th></th></tr>
+  {% for a in alerts %}
+  <tr>
+    <td>{{ a.student }}</td>
+    <td>{{ a.get_level_display }}</td>
+    <td>{{ a.risk_score }}</td>
+    <td>{{ a.get_status_display }}</td>
+    <td>{{ a.created_at }}</td>
+    <td><a href="{% url 'education:alert_detail' a.pk %}">Détail</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

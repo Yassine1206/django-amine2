@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Espace conseiller{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Superviseur · Conseiller / Psychologue</span>
+    <h1>Alertes & dossiers</h1>
+    <p class="muted">Validez les alertes, planifiez les interventions, gérez les dossiers psychologiques.</p>
+  </div>
+</div>
+
+<div class="card card-peach">
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+    <div>
+      <p class="stat-label" style="margin:0;">Dossiers ouverts</p>
+      <p class="stat-num" style="font-family:'Bricolage Grotesque',sans-serif; font-size:2.5rem; font-weight:800; line-height:1; color:var(--ink); margin:.25rem 0 0;">
+        {{ open_dossiers }}
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'education:alert_list' %}" class="btn">Voir les alertes</a>
+      <a href="{% url 'wellbeing:dossier_list' %}" class="btn btn-accent">Dossiers psych.</a>
+      <a href="{% url 'education:counselor_request_list' %}" class="btn btn-warn">Demandes enseignants</a>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="chart-card">
+    <h2>Alertes par niveau de risque</h2>
+    <canvas id="alertLevelChart" height="220"></canvas>
+  </div>
+  <div class="chart-card">
+    <h2>Interventions</h2>
+    <canvas id="interventionsChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="chart-card">
+  <h2>Évolution des alertes · 12 semaines</h2>
+  <canvas id="alertTimelineChart" height="120"></canvas>
+</div>
+
+<h2>Alertes en attente</h2>
+{% if pending_alerts %}
+<table>
+  <tr><th>Élève</th><th>Niveau</th><th>Score</th><th>Pont psych.</th><th></th></tr>
+  {% for a in pending_alerts %}
+  <tr>
+    <td>{{ a.student }}</td>
+    <td><span class="badge badge-{{ a.level }}">{{ a.get_level_display }}</span></td>
+    <td>{{ a.risk_score }}</td>
+    <td>{% if a.suggests_psych_dossier %}Oui{% else %}—{% endif %}</td>
+    <td><a href="{% url 'education:alert_detail' a.pk %}" class="btn btn-ghost">Traiter</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="card card-flat"><p class="muted" style="margin:0;">Aucune alerte en attente.</p></div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+const inkColor = '#1A1A2E';
+const coralColor = '#FF5C39';
+const turqColor = '#2EC4B6';
+const sunColor = '#FFE34D';
+const roseColor = '#E63946';
+
+// Pie alertes par niveau
+new Chart(document.getElementById('alertLevelChart').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ alert_levels|safe }},
+    datasets: [{
+      data: {{ alert_counts|safe }},
+      backgroundColor: [sunColor, coralColor, roseColor],
+      borderColor: inkColor,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '55%',
+    plugins: { legend: { position: 'bottom', labels: { color: inkColor, font: { weight: '600' } } } }
+  }
+});
+
+// Interventions
+new Chart(document.getElementById('interventionsChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: ['Planifiées', 'Résolues'],
+    datasets: [{
+      label: 'Interventions',
+      data: [{{ interventions_planned }}, {{ interventions_resolved }}],
+      backgroundColor: [coralColor, turqColor],
+      borderColor: inkColor,
+      borderWidth: 2,
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(26,26,46,0.06)' }, ticks: { color: inkColor } },
+      x: { grid: { display: false }, ticks: { color: inkColor } }
+    }
+  }
+});
+
+// Timeline alertes
+new Chart(document.getElementById('alertTimelineChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: {{ alert_weeks|safe }},
+    datasets: [{
+      label: 'Nombre d\'alertes',
+      data: {{ alert_weekly_counts|safe }},
+      borderColor: roseColor,
+      backgroundColor: 'rgba(230, 57, 70, 0.15)',
+      borderWidth: 3,
+      tension: 0.35,
+      pointBackgroundColor: inkColor,
+      pointRadius: 5,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: inkColor, font: { weight: '600' } } } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(26,26,46,0.06)' }, ticks: { color: inkColor } },
+      x: { grid: { display: false }, ticks: { color: inkColor } }
+    }
+  }
+});
+</script>
+{% endblock %}

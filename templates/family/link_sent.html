@@ -1,0 +1,26 @@
+{% extends "family/base_family.html" %}
+{% block title %}Lien envoyé{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0;">📧 Vérifiez votre boîte mail</h1>
+  <p>
+    Si l'adresse <strong>{{ email }}</strong> est associée à un élève,
+    un lien d'accès a été envoyé. Il est valable 15 minutes.
+  </p>
+
+  {% if dev_link %}
+  <div class="llm-disclaimer" style="margin-top:1.5rem;">
+    <strong>Mode développement</strong> — l'email n'est pas réellement envoyé.
+    Lien d'accès direct pour la démo :
+    <br><br>
+    <a href="{{ dev_link }}" class="btn btn-warn" style="word-break:break-all;">
+      Ouvrir le portail famille →
+    </a>
+  </div>
+  {% endif %}
+
+  <p style="margin-top:1.5rem;">
+    <a href="{% url 'family:request_access' %}">← Recommencer</a>
+  </p>
+</div>
+{% endblock %}

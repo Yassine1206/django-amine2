@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card" style="border-color:#c1121f">
+  <p><strong>Attention !</strong> Vous êtes sur le point de supprimer l'élève :</p>
+  <p><strong>{{ student.first_name }} {{ student.last_name }}</strong> ({{ student.class_name }})</p>
+  <p>Code interne : {{ student.internal_code }}</p>
+  <p>Cette action est irréversible et supprimera également toutes les données associées (saisies, alertes, etc.).</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn" style="background:#c1121f">Confirmer la suppression</button>
+    <a href="{% url 'students:detail' student.pk %}">Annuler</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dossier psychologique{% endblock %}
+{% block content %}
+<h1>Dossier psychologique — {{ dossier.student.internal_code }}</h1>
+<p>{{ dossier.summary }}</p>
+
+<h2>Timeline du cas</h2>
+<ul class="timeline">
+  {% for ev in timeline %}
+  <li><strong>{{ ev.created_at }}</strong> — {{ ev.action }}
+    {% if ev.actor %}({{ ev.actor.username }}){% endif %}
+    {% if ev.detail %}<br>{{ ev.detail }}{% endif %}
+  </li>
+  {% empty %}<li>Aucun événement.</li>{% endfor %}
+</ul>
+
+<h2>Séances</h2>
+<table>
+  <tr><th>Date</th><th>Stress</th><th>Anxiété</th><th>Isolement</th><th>Statut</th></tr>
+  {% for s in sessions %}
+  <tr>
+    <td>{{ s.scheduled_at }}</td>
+    <td>{{ s.stress_level }}/10</td>
+    <td>{{ s.anxiety_level }}/10</td>
+    <td>{{ s.isolation_level }}/10</td>
+    <td>{{ s.get_status_display }}{% if s.reminder_sent %} · rappel envoyé{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% if session_form %}
+<h2>Planifier une séance</h2>
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    {{ session_form.as_p }}
+    <button type="submit" class="btn">Planifier</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

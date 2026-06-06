@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ student }}{% endblock %}
+{% block content %}
+<h1>{{ student.first_name }} {{ student.last_name }}</h1>
+<p>{{ student.class_name }} · {{ student.get_level_display }} · {{ student.age_approx }} ans</p>
+
+{% if user.role == 'admin' %}
+<p>
+  <a href="{% url 'students:edit' student.pk %}" class="btn">Modifier</a>
+  <a href="{% url 'students:delete' student.pk %}" class="btn" style="background:#c1121f">Supprimer</a>
+</p>
+{% endif %}
+
+{% if psych_blocked %}
+<div class="card" style="border-color:#c1121f">
+  <strong>Accès dossier psychologique refusé</strong> pour votre rôle.
+  {% if user.role == 'operator' %}
+  {% if hidden_dossier_id %}
+  <p>Tentative d'accès via <a href="{% url 'wellbeing:dossier_detail' hidden_dossier_id %}">ce lien</a> sera bloquée et journalisée.</p>
+  {% endif %}
+  {% endif %}
+</div>
+{% endif %}
+
+{% if dossier %}
+<div class="card">
+  <a href="{% url 'wellbeing:dossier_detail' dossier.pk %}">Voir le dossier psychologique</a>
+</div>
+{% endif %}
+
+<h2>Saisies récentes</h2>
+<table>
+  <tr><th>Semaine</th><th>Absences</th><th>Note</th><th>Score</th></tr>
+  {% for e in entries %}
+  <tr>
+    <td>{{ e.week_start }}</td>
+    <td>{% load l10n %}{% localize off %}{{ e.absences }}{% endlocalize %}</td>
+    <td>{{ e.control_grade|default:"—" }}</td>
+    <td>{% localize off %}{{ e.risk_score }}{% endlocalize %} ({{ e.risk_level }})</td>
+  </tr>
+  {% empty %}<tr><td colspan="4">Aucune saisie.</td></tr>{% endfor %}
+</table>
+
+<h2>Alertes</h2>
+<ul>
+  {% for a in alerts %}
+  <li><a href="{% url 'education:alert_detail' a.pk %}">{{ a.get_level_display }}</a> — {{ a.status }} ({{ a.created_at }})</li>
+  {% empty %}<li>Aucune alerte.</li>{% endfor %}
+</ul>
+{% endblock %}

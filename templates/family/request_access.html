@@ -1,0 +1,21 @@
+{% extends "family/base_family.html" %}
+{% block title %}Accès parent{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0;">Accès parent</h1>
+  <p class="muted">
+    Saisissez l'email que l'école a enregistré pour vous.
+    Vous recevrez un lien d'accès sécurisé (valable 15 minutes, à usage unique).
+  </p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Recevoir le lien d'accès</button>
+  </form>
+
+  <p class="muted" style="margin-top:1.5rem; font-size:.85rem;">
+    Pas d'email enregistré ? Contactez l'établissement pour la mise à jour de vos coordonnées.
+  </p>
+</div>
+{% endblock %}

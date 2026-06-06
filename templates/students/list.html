@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Élèves{% endblock %}
+{% block content %}
+<h1>Élèves</h1>
+{% if user.role == 'admin' %}
+<p><a href="{% url 'students:create' %}" class="btn">Créer un élève</a></p>
+{% endif %}
+<table>
+  <tr><th>Code</th><th>Nom</th><th>Classe</th><th>Niveau</th></tr>
+  {% for s in students %}
+  <tr>
+    <td>{{ s.internal_code }}</td>
+    <td><a href="{% url 'students:detail' s.pk %}">{{ s.last_name }} {{ s.first_name }}</a></td>
+    <td>{{ s.class_name }}</td>
+    <td>{{ s.get_level_display }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

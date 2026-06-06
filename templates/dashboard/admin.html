@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Espace direction{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Admin · Direction</span>
+    <h1>Vue globale & pilotage</h1>
+    <p class="muted">Configurez les seuils, consultez les indicateurs et exportez les rapports.</p>
+  </div>
+</div>
+
+<div class="action-bar">
+  <a href="{% url 'education:risk_config' %}" class="btn">Configurer les seuils</a>
+  <a href="{% url 'education:export_report' %}" class="btn btn-secondary">Exporter CSV alertes</a>
+  <a href="/admin/" class="btn btn-ghost">Administration Django</a>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat-card stat-coral">
+    <p class="stat-num">{{ student_count }}</p>
+    <p class="stat-label">Élèves</p>
+  </div>
+  <div class="stat-card stat-ink">
+    <p class="stat-num">{{ total_entries }}</p>
+    <p class="stat-label">Saisies</p>
+  </div>
+  <div class="stat-card stat-sun">
+    <p class="stat-num">{{ total_alerts }}</p>
+    <p class="stat-label">Alertes</p>
+  </div>
+  <div class="stat-card stat-turq">
+    <p class="stat-num">{{ open_dossiers }}</p>
+    <p class="stat-label">Dossiers psych.</p>
+  </div>
+</div>
+
+<div class="chart-card">
+  <h2>Alertes par classe · Top 10</h2>
+  <canvas id="classAlertsChart" height="160"></canvas>
+</div>
+
+<div class="chart-card">
+  <h2>Tendances · Score de risque moyen</h2>
+  <canvas id="riskTrendChart" height="120"></canvas>
+</div>
+
+<h2>Statistiques alertes par statut</h2>
+<div class="card card-flat">
+  {% if alert_stats %}
+  <ul class="timeline" style="margin:0;">
+    {% for s in alert_stats %}
+    <li><strong>{{ s.status }}</strong> · {{ s.total }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted" style="margin:0;">Aucune alerte enregistrée.</p>
+  {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+const inkColor = '#1A1A2E';
+const coralColor = '#FF5C39';
+const turqColor = '#2EC4B6';
+const sunColor = '#FFE34D';
+const roseColor = '#E63946';
+
+// Alertes par classe
+new Chart(document.getElementById('classAlertsChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: {{ classes|safe }},
+    datasets: [{
+      label: 'Nombre d\'alertes',
+      data: {{ class_alert_counts|safe }},
+      backgroundColor: coralColor,
+      borderColor: inkColor,
+      borderWidth: 2,
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: inkColor, font: { weight: '600' } } } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(26,26,46,0.06)' }, ticks: { color: inkColor } },
+      x: { grid: { display: false }, ticks: { color: inkColor } }
+    }
+  }
+});
+
+// Tendance score risque
+new Chart(document.getElementById('riskTrendChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: {{ trend_weeks|safe }},
+    datasets: [{
+      label: 'Score de risque moyen',
+      data: {{ trend_avg_risk|safe }},
+      borderColor: roseColor,
+      backgroundColor: 'rgba(230, 57, 70, 0.15)',
+      borderWidth: 3,
+      tension: 0.35,
+      pointBackgroundColor: inkColor,
+      pointRadius: 5,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: inkColor, font: { weight: '600' } } } },
+    scales: {
+      y: { beginAtZero: true, max: 100, grid: { color: 'rgba(26,26,46,0.06)' }, ticks: { color: inkColor } },
+      x: { grid: { display: false }, ticks: { color: inkColor } }
+    }
+  }
+});
+</script>
+{% endblock %}

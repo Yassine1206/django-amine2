@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Demande #{{ request_obj.pk }}{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>📋 Détail de la demande</h1>
+  
+  <div class="card">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+      <div>
+        <p style="color: var(--text-light); font-size: 0.875rem; margin: 0;">Élève</p>
+        <p style="font-weight: 600; margin: 0.25rem 0 0 0;">
+          <a href="{% url 'students:detail' request_obj.student.pk %}">{{ request_obj.student }}</a>
+        </p>
+      </div>
+      <div>
+        <p style="color: var(--text-light); font-size: 0.875rem; margin: 0;">Enseignant</p>
+        <p style="font-weight: 600; margin: 0.25rem 0 0 0;">{{ request_obj.teacher.get_full_name }}</p>
+      </div>
+      <div>
+        <p style="color: var(--text-light); font-size: 0.875rem; margin: 0;">Priorité</p>
+        <span class="badge {% if request_obj.priority == 'urgent' %}badge-critical{% elif request_obj.priority == 'high' %}badge-high{% else %}badge-pending{% endif %}">
+          {{ request_obj.get_priority_display }}
+        </span>
+      </div>
+      <div>
+        <p style="color: var(--text-light); font-size: 0.875rem; margin: 0;">Statut</p>
+        <span class="badge {% if request_obj.status == 'resolved' %}badge-resolved{% elif request_obj.status == 'in_progress' %}badge-pending{% else %}badge-high{% endif %}">
+          {{ request_obj.get_status_display }}
+        </span>
+      </div>
+    </div>
+    
+    <hr style="border: none; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+    
+    <h3 style="margin: 0 0 0.5rem 0;">{{ request_obj.subject }}</h3>
+    <p style="color: var(--text-light); font-size: 0.875rem; margin: 0 0 1rem 0;">
+      Créée le {{ request_obj.created_at|date:"d/m/Y à H:i" }}
+    </p>
+    <p style="white-space: pre-wrap; line-height: 1.7;">{{ request_obj.description }}</p>
+  </div>
+
+  {% if is_counselor and request_obj.status == 'pending' %}
+  <div class="card" style="background: var(--bg);">
+    <h3>🎯 Actions conseiller</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="take">
+      <button type="submit" class="btn btn-accent">✓ Prendre en charge</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if is_counselor and request_obj.status == 'in_progress' %}
+  <div class="card">
+    <h3>💬 Répondre à l'enseignant</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="respond">
+      <textarea name="response" class="form-input" rows="5" placeholder="Votre réponse...">{{ request_obj.response }}</textarea>
+      <button type="submit" class="btn" style="margin-top: 1rem;">💾 Enregistrer la réponse</button>
+    </form>
+  </div>
+
+  <div class="card" style="background: var(--bg);">
+    <h3>✅ Résoudre la demande</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="resolve">
+      <button type="submit" class="btn btn-accent">✓ Marquer comme résolue</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if request_obj.response %}
+  <div class="card" style="border-left: 4px solid var(--accent);">
+    <h3>💬 Réponse du conseiller</h3>
+    {% if request_obj.assigned_to %}
+    <p style="color: var(--text-light); font-size: 0.875rem;">Par {{ request_obj.assigned_to.get_full_name }}</p>
+    {% endif %}
+    <p style="white-space: pre-wrap; line-height: 1.7; margin-top: 1rem;">{{ request_obj.response }}</p>
+  </div>
+  {% endif %}
+
+  {% if request_obj.status == 'resolved' %}
+  <div class="card" style="background: #d1fae5; border-color: var(--accent);">
+    <p style="margin: 0; color: var(--text);">
+      ✅ <strong>Demande résolue</strong> le {{ request_obj.resolved_at|date:"d/m/Y à H:i" }}
+    </p>
+  </div>
+  {% endif %}
+
+  <div style="margin-top: 2rem;">
+    {% if is_teacher %}
+    <a href="{% url 'education:teacher_request_list' %}" class="btn btn-secondary">← Retour à mes demandes</a>
+    {% else %}
+    <a href="{% url 'education:counselor_request_list' %}" class="btn btn-secondary">← Retour aux demandes</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

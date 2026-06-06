@@ -1,0 +1,17 @@
+{% extends "family/base_family.html" %}
+{% block title %}Lien invalide{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0;">
+    {% if used %}🔒 Lien déjà utilisé{% else %}⏱ Lien expiré{% endif %}
+  </h1>
+  <p>
+    {% if used %}
+      Ce lien d'accès a déjà servi. Pour des raisons de sécurité, chaque lien est à usage unique.
+    {% else %}
+      Ce lien d'accès a expiré (durée de validité : 15 minutes).
+    {% endif %}
+  </p>
+  <a href="{% url 'family:request_access' %}" class="btn">Demander un nouveau lien</a>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% load static %}
+{% load notifications_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <header class="topbar">
+    <span class="brand">{{ SITE_NAME }}</span>
+    <nav>
+      <a href="{% url 'dashboard' %}">Tableau de bord</a>
+      <a href="{% url 'students:list' %}">Élèves</a>
+      {% if user.role == 'operator' %}
+        <a href="{% url 'education:weekly_create' %}">Saisie hebdo</a>
+        <a href="{% url 'education:csv_upload' %}">Import CSV</a>
+      {% endif %}
+      {% if user.role == 'supervisor' or user.role == 'admin' %}
+        <a href="{% url 'education:alert_list' %}">Alertes</a>
+        <a href="{% url 'wellbeing:dossier_list' %}">Dossiers psych.</a>
+      {% endif %}
+      {% if user.role == 'admin' %}
+        <a href="{% url 'education:risk_config' %}">Seuils</a>
+        <a href="{% url 'education:export_report' %}">Export</a>
+      {% endif %}
+      {% notification_bell %}
+      <a href="{% url 'accounts:logout' %}">Déconnexion · {{ user.username }}</a>
+    </nav>
+  </header>
+  {% endif %}
+
+  <main class="container">
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

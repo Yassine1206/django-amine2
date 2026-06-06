@@ -1,0 +1,50 @@
+{# === À INCLURE DANS templates/students/detail.html =========================
+   Coller le bloc ci-dessous quelque part dans le `{% block content %}` de la
+   fiche élève (par exemple sous les infos de base). Cela suppose que la vue
+   passe bien la variable `student`.
+============================================================================ #}
+
+<div class="card" style="margin-top:1.5rem;">
+  <h2 style="margin-top:0;">👨‍👩‍👧 Contact famille</h2>
+
+  {% if student.has_family_contact %}
+    <table>
+      <tr>
+        <th>Parent / tuteur</th>
+        <td>{{ student.parent_full_name|default:"—" }}</td>
+      </tr>
+      <tr>
+        <th>Téléphone</th>
+        <td>
+          {% if student.parent_phone %}
+            <a href="tel:{{ student.parent_phone }}">{{ student.parent_phone }}</a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Email</th>
+        <td>
+          {% if student.parent_email %}
+            <a href="mailto:{{ student.parent_email }}">{{ student.parent_email }}</a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Langue préférée</th>
+        <td>{{ student.get_parent_preferred_language_display }}</td>
+      </tr>
+    </table>
+    {% if student.parent_email %}
+      <p class="muted" style="margin-top:.75rem; font-size:.85rem;">
+        Ce parent peut accéder au portail famille à l'adresse
+        <code>/famille/</code> avec son email.
+      </p>
+    {% endif %}
+  {% else %}
+    <p class="muted">Aucun contact famille enregistré.
+      {% if user.role == 'admin' %}
+        <a href="{% url 'students:edit' student.pk %}">Ajouter →</a>
+      {% endif %}
+    </p>
+  {% endif %}
+</div>

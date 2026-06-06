@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerte Critique</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc2626; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
+        .content { background: #f9fafb; padding: 20px; border: 1px solid #e5e7eb; }
+        .alert-box { background: white; padding: 15px; margin: 15px 0; border-left: 4px solid #dc2626; }
+        .button { display: inline-block; padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; margin-top: 15px; }
+        .footer { text-align: center; padding: 20px; color: #6b7280; font-size: 12px; }
+        .stats { display: flex; justify-content: space-around; margin: 20px 0; }
+        .stat { text-align: center; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #dc2626; }
+        .stat-label { font-size: 12px; color: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 Alerte Critique</h1>
+            <p>Une nouvelle alerte nécessite votre attention</p>
+        </div>
+        
+        <div class="content">
+            <div class="alert-box">
+                <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+                <p><strong>Classe :</strong> {{ student.class_name }}</p>
+                <p><strong>Code :</strong> {{ student.internal_code }}</p>
+            </div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">{{ alert.risk_score }}</div>
+                    <div class="stat-label">Score de risque</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ entry.absences }}</div>
+                    <div class="stat-label">Absences</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ entry.control_grade|default:"N/A" }}</div>
+                    <div class="stat-label">Note récente</div>
+                </div>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <h3>Résumé de l'alerte</h3>
+                <p>{{ alert.summary }}</p>
+                
+                {% if entry.behavioral_incident %}
+                <p><strong>⚠️ Incident comportemental signalé</strong></p>
+                {% endif %}
+                
+                {% if alert.suggests_psych_dossier %}
+                <p><strong>💡 Un dossier psychologique est recommandé</strong></p>
+                {% endif %}
+            </div>
+            
+            <a href="{{ alert_url }}" class="button">Consulter l'alerte complète</a>
+        </div>
+        
+        <div class="footer">
+            <p>Cet email a été envoyé automatiquement par le système de détection de décrochage scolaire</p>
+            <p>{{ alert.created_at|date:"d/m/Y à H:i" }}</p>
+        </div>
+    </div>
+</body>
+</html>

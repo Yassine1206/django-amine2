@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Demandes reçues{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>📥 Demandes des enseignants</h1>
+  
+  <div class="grid grid-3" style="margin: 2rem 0;">
+    <div class="card stat-card" style="border-left: 4px solid var(--warn);">
+      <h3>{{ pending.count }}</h3>
+      <p>En attente</p>
+    </div>
+    <div class="card stat-card" style="border-left: 4px solid var(--primary);">
+      <h3>{{ in_progress.count }}</h3>
+      <p>En cours</p>
+    </div>
+    <div class="card stat-card" style="border-left: 4px solid var(--accent);">
+      <h3>{{ resolved.count }}</h3>
+      <p>Résolues</p>
+    </div>
+  </div>
+
+  <h2>⏳ En attente</h2>
+  {% if pending %}
+  <table>
+    <thead>
+      <tr>
+        <th>Enseignant</th>
+        <th>Élève</th>
+        <th>Objet</th>
+        <th>Priorité</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for req in pending %}
+      <tr>
+        <td>{{ req.teacher.get_full_name }}</td>
+        <td><strong>{{ req.student }}</strong></td>
+        <td>{{ req.subject }}</td>
+        <td>
+          <span class="badge {% if req.priority == 'urgent' %}badge-critical{% elif req.priority == 'high' %}badge-high{% else %}badge-pending{% endif %}">
+            {{ req.get_priority_display }}
+          </span>
+        </td>
+        <td>{{ req.created_at|date:"d/m/Y H:i" }}</td>
+        <td><a href="{% url 'education:teacher_request_detail' req.pk %}" class="btn" style="padding: 0.5rem 1rem;">Traiter</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="card">
+    <p style="color: var(--text-light);">Aucune demande en attente.</p>
+  </div>
+  {% endif %}
+
+  <h2 style="margin-top: 3rem;">🔄 En cours</h2>
+  {% if in_progress %}
+  <table>
+    <thead>
+      <tr>
+        <th>Enseignant</th>
+        <th>Élève</th>
+        <th>Objet</th>
+        <th>Assigné à</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for req in in_progress %}
+      <tr>
+        <td>{{ req.teacher.get_full_name }}</td>
+        <td><strong>{{ req.student }}</strong></td>
+        <td>{{ req.subject }}</td>
+        <td>{{ req.assigned_to.get_full_name|default:"—" }}</td>
+        <td>{{ req.created_at|date:"d/m/Y H:i" }}</td>
+        <td><a href="{% url 'education:teacher_request_detail' req.pk %}">Voir →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="card">
+    <p style="color: var(--text-light);">Aucune demande en cours.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
